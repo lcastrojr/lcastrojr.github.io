@@ -1,0 +1,35 @@
+name: Portfolio project verification
+on:
+  push:
+    paths:
+      - '.github/workflows/project-tests.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - repo: crop-irrigation-scheduler
+            source: irrigator.cpp
+          - repo: hash-table-cache
+            source: cache.cpp
+          - repo: book-search-tree
+            source: booktree.cpp
+    steps:
+      - name: Retrieve original project
+        uses: actions/checkout@v4
+        with:
+          repository: lcastrojr/${{ matrix.repo }}
+          persist-credentials: false
+      - name: Compile and run project demo
+        run: |
+          g++ -std=c++17 "${{ matrix.source }}" driver.cpp -o demo
+          ./demo
+      - name: Compile and run original tests
+        run: |
+          g++ -std=c++17 "${{ matrix.source }}" mytest.cpp -o tests
+          ./tests
